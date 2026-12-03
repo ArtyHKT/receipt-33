@@ -1115,7 +1115,7 @@
       var a4H = 2339;
       var targetReceiptW = 457;
       var scale = targetReceiptW / 384;
-      var marginTop = 60;
+      var marginTop = 90;
       var marginBottom = 60;
       var gapY = 32;
       var usableH = a4H - marginTop - marginBottom;
@@ -1463,7 +1463,7 @@ if (item.staff) {
       }
     }
 
-       function exportAllToA4() {
+           function exportAllToA4() {
       var records = getFilteredRecords().slice().reverse();
       if (records.length === 0) {
         alert('ไม่มีข้อมูลในช่วงที่เลือกสำหรับส่งออก');
@@ -1475,7 +1475,7 @@ if (item.staff) {
       var targetReceiptW = 457;
       var scale = targetReceiptW / 384;
 
-      var marginTop = 60;
+      var marginTop = 90;
       var marginBottom = 60;
       var gapY = 32;
       var col1X = 71;
@@ -1535,21 +1535,65 @@ if (item.staff) {
         currentY += drawH + gapY;
       }
 
+      // เตรียมข้อความวันที่และพนักงานสำหรับวาดหัวกระดาษ A4 ทุกแผ่น
+      var startVal = document.getElementById('filter-start').value;
+      var endVal = document.getElementById('filter-end').value;
+      var staffFilter = document.getElementById('filter-staff').value;
+
+      var headerDateText = 'วันที่: ทั้งหมด';
+      if (startVal && endVal) {
+        headerDateText = (startVal === endVal)
+          ? ('วันที่: ' + formatDisplayDate(startVal))
+          : ('วันที่: ' + formatDisplayDate(startVal) + ' - ' + formatDisplayDate(endVal));
+      } else if (startVal) {
+        headerDateText = 'ตั้งแต่วันที่: ' + formatDisplayDate(startVal);
+      } else if (endVal) {
+        headerDateText = 'ถึงวันที่: ' + formatDisplayDate(endVal);
+      }
+
+      if (staffFilter === '__NONE__') {
+        headerDateText += '  |  พนักงาน: ไม่ระบุ';
+      } else if (staffFilter && staffFilter !== '__ALL__') {
+        headerDateText += '  |  พนักงาน: ' + staffFilter;
+      }
+
+      // วาดหัวกระดาษ (ซ้าย: วันที่, ขวา: แผ่นที่ X / Y) ลงบนทุกแผ่น
+      var totalPageCount = pages.length;
+      for (var h = 0; h < totalPageCount; h++) {
+        var pCtx = pages.slice(h, h + 1).pop().ctx;
+        pCtx.save();
+        pCtx.fillStyle = '#222222';
+        pCtx.font = 'bold 26px Tahoma, sans-serif';
+        pCtx.textBaseline = 'middle';
+
+        pCtx.textAlign = 'left';
+        pCtx.fillText(headerDateText, col1X, 46);
+
+        pCtx.textAlign = 'right';
+        pCtx.fillText('แผ่นที่ ' + (h + 1), col3X + targetReceiptW, 46);
+
+        pCtx.strokeStyle = '#cccccc';
+        pCtx.lineWidth = 1;
+        pCtx.beginPath();
+        pCtx.moveTo(col1X, 70);
+        pCtx.lineTo(col3X + targetReceiptW, 70);
+        pCtx.stroke();
+        pCtx.restore();
+      }
+
       var fromPage = parseInt(document.getElementById('inp-page-from').value, 10) || 1;
-      var toPage = parseInt(document.getElementById('inp-page-to').value, 10) || pages.length;
+      var toPage = parseInt(document.getElementById('inp-page-to').value, 10) || totalPageCount;
 
       if (fromPage < 1) fromPage = 1;
-      if (toPage > pages.length) toPage = pages.length;
+      if (toPage > totalPageCount) toPage = totalPageCount;
       if (fromPage > toPage) {
         alert('เลขหน้าเริ่มต้นต้องไม่มากกว่าหน้าสุดท้าย');
         return;
       }
 
-      var startVal = document.getElementById('filter-start').value;
-      var endVal = document.getElementById('filter-end').value;
       var labelDate = (startVal || endVal || getTodayString()).replace(/[^0-9-]/g, '');
 
-      // กรณีมีแค่ 1 แผ่น -> ดาวน์โหลดออกทันทีเหมือนเดิม
+      // กรณีมีแค่ 1 แผ่น -> ดาวน์โหลดออกทันที
       if (fromPage === toPage) {
         var singlePage = pages.slice(fromPage - 1, fromPage).pop();
         var link = document.createElement('a');
@@ -1561,7 +1605,7 @@ if (item.staff) {
         return;
       }
 
-      // กรณีมี 2 แผ่นขึ้นไป -> เปิดป๊อปอัปให้กดบันทึกทีละแผ่น เพื่อไม่ให้ Chrome Android บล็อก
+      // กรณีมี 2 แผ่นขึ้นไป -> เปิดป๊อปอัปให้กดบันทึกทีละแผ่น
       var container = document.getElementById('a4-pages-container');
       container.innerHTML = '';
 
@@ -1605,6 +1649,7 @@ if (item.staff) {
 
       document.getElementById('a4-modal').style.display = 'flex';
     }
+
 
 
 
