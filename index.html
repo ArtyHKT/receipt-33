@@ -129,7 +129,8 @@
     .rich-editor {
       flex: 1;
       width: 50%;
-      min-height: 220px;
+      height: 250px;
+      max-height: 250px;
       border: 1px dashed #ccc;
       font-family: inherit;
       font-size: 17px;
@@ -539,6 +540,10 @@
             <div class="col-divider-hint"></div>
             <div class="rich-editor" id="inp-items-right" contenteditable="true" data-placeholder="ช่องขวา (ถ้ามี)..."></div>
           </div>
+		            <div id="receipt-height-meter" style="margin-top:6px; font-size:12px; font-weight:bold; color:#155724; background:#d4edda; padding:4px 8px; border-radius:4px; text-align:right;">
+            ความสูงบิล: 10% ของหน้า A4 (ปกติ)
+          </div>
+
         </div>
 
 
@@ -1269,6 +1274,39 @@ if (item.staff) {
         })(records.slice(i, i + 1).pop());
       }
     }
+	
+	    var MAX_A4_RECEIPT_H = 1820; // ความสูงสูงสุดของใบเสร็จ 58mm ที่ลง A4 1 คอลัมน์ได้พอดี
+
+    function updateReceiptHeightMeter() {
+      var tempCanvas = buildSingleReceiptCanvas({
+        date: document.getElementById('inp-date').value,
+        customer: document.getElementById('inp-customer').value,
+        staff: document.getElementById('inp-staff').value,
+        items: document.getElementById('inp-items').innerHTML,
+        itemsRight: document.getElementById('inp-items-right').innerHTML,
+        total: document.getElementById('inp-total').value
+      });
+
+      var pct = Math.round((tempCanvas.height / MAX_A4_RECEIPT_H) * 100);
+      var meter = document.getElementById('receipt-height-meter');
+      if (!meter) return pct;
+
+      if (pct > 100) {
+        meter.style.color = '#721c24';
+        meter.style.background = '#f8d7da';
+        meter.innerText = '⚠️ ยาวเกิน 1 หน้า A4 (' + pct + '%) จะล้นขอบล่างตอนส่งออก!';
+      } else if (pct >= 85) {
+        meter.style.color = '#856404';
+        meter.style.background = '#fff3cd';
+        meter.innerText = 'ใกล้เต็มความสูง A4 (' + pct + '%) แนะนำย้ายไปช่องขวา';
+      } else {
+        meter.style.color = '#155724';
+        meter.style.background = '#d4edda';
+        meter.innerText = 'ความสูงบิล: ' + pct + '% ของหน้า A4';
+      }
+      return pct;
+    }
+
 
     function handleSave(isShareMode) {
       var dateVal = document.getElementById('inp-date').value;
@@ -1284,6 +1322,12 @@ if (item.staff) {
         alert('กรุณาพิมพ์ชื่อลูกค้าหรือรายการก่อนบันทึกครับ');
         return;
       }
+	        if (updateReceiptHeightMeter() > 100) {
+        if (!confirm('⚠️ บิลใบนี้ยาวเกินความสูงของกระดาษ A4 (เกิน 100%) ซึ่งจะทำให้ข้อความล้นตกขอบล่างตอนส่งออก A4\n\nแนะนำให้แบ่งรายการไปใส่ "ช่องขวา" หรือแยกเป็น 2 บิล\n\nต้องการฝืนบันทึกต่อไปหรือไม่?')) {
+          return;
+        }
+      }
+
 
       var targetRecord = {
         id: (editingRecordId !== null) ? editingRecordId : Date.now(),
@@ -1333,6 +1377,7 @@ if (item.staff) {
       document.getElementById('inp-items').innerHTML = '';
       document.getElementById('inp-items-right').innerHTML = '';
       document.getElementById('inp-total').value = '';
+	  updateReceiptHeightMeter();
     }
 
 
@@ -1765,6 +1810,7 @@ if (item.staff) {
       document.getElementById('inp-items-right').innerHTML = currentViewingItem.itemsRight || '';
       document.getElementById('inp-total').value = currentViewingItem.total;
       closeViewModal();
+	  updateReceiptHeightMeter();
     };
     document.getElementById('btn-mod-close').onclick = closeViewModal;
 	    document.getElementById('btn-close-a4-modal').onclick = function() {
@@ -1851,7 +1897,10 @@ if (item.staff) {
     syncFromCloudNow();
     setInterval(syncFromCloudNow, 3000);
 
-
+document.getElementById('inp-items').addEventListener('input', updateReceiptHeightMeter);
+    document.getElementById('inp-items-right').addEventListener('input', updateReceiptHeightMeter);
+    document.getElementById('inp-customer').addEventListener('input', updateReceiptHeightMeter);
+    updateReceiptHeightMeter();
 
    
 
