@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ใบเสร็จ 58mm</title>
+  
+    <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Tahoma, sans-serif;
+      background-color: #e9edf2;
+      margin: 0;
+      padding: 16px;
+      color: #222;
+    }
+    .main-container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ฝั่งซ้าย: แผ่นใบเสร็จ 58mm */
+    .left-column {
+      width: 384px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .receipt-sheet {
+      width: 100%;
+      background: #ffffff;
+      color: #000000;
+      padding: 16px;
+      border-radius: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      border-top: 4px solid #333;
+    }
+    .row-field {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    .row-field label {
+      font-weight: bold;
+      width: 75px;
+      flex-shrink: 0;
+    }
+    .row-field input,
+    .row-field select {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-bottom: 1px dotted #999;
+      font-family: inherit;
+      font-size: 18px;
+      padding: 4px;
+      background: transparent;
+      outline: none;
+    }
+    .row-field input:focus,
+    .row-field select:focus {
+      border-bottom: 1px solid #007bff;
+      background: #f8fbff;
+    }
+    .btn-staff-act {
+      padding: 4px 10px;
+      font-size: 15px;
+      margin-left: 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .btn-staff-add { background-color: #17a2b8; }
+    .btn-staff-del { background-color: #dc3545; }
+
+    .items-area {
+      margin: 12px 0;
+      padding: 10px 0;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+    }
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .btn-tool-hl {
+      color: #000000;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .hl-yellow { background-color: #fff59d; }
+    .hl-green  { background-color: #b9f6ca; }
+    .hl-blue   { background-color: #b3e5fc; }
+    .hl-pink   { background-color: #f8bbd0; }
+    .btn-tool-bold {
+      background-color: #343a40;
+      color: #ffffff;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+    .btn-tool-unformat {
+      background-color: #e9ecef;
+      color: #333333;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+    .items-2col-grid {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .rich-editor {
+      flex: 1;
+      width: 50%;
+      min-height: 220px;
+      border: 1px dashed #ccc;
+      font-family: inherit;
+      font-size: 17px;
+      line-height: 1.45;
+      padding: 6px;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+    }
+    .rich-editor:focus {
+      border-color: #007bff;
+      background: #f8fbff;
+    }
+    .rich-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #999;
+      pointer-events: none;
+    }
+    .col-divider-hint {
+      border-left: 1px dashed #aaa;
+    }
+    mark {
+      background-color: #fff59d;
+      color: #000000;
+      padding: 0 2px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+    .total-row input {
+      width: 145px;
+      text-align: right;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-bottom: 1px dotted #999;
+      padding: 4px;
+      font-family: inherit;
+      outline: none;
+    }
+    .total-row input:focus {
+      border-bottom: 1px solid #007bff;
+      background: #f8fbff;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #ffffff;
+      transition: opacity 0.15s;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .btn-save { background-color: #28a745; flex: 2; }
+    .btn-clear { background-color: #6c757d; flex: 1; }
+    .btn-export { background-color: #007bff; width: 100%; }
+
+    /* ฝั่งขวา: แผงจัดการข้อมูลและประวัติ */
+    .right-column {
+      width: 380px;
+      max-width: 100%;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .filter-card {
+      background: #f8f9fa;
+      border: 1px solid #e2e6ea;
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .date-grid {
+      display: grid;
+      grid-template-columns: auto 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .date-grid input[type="date"] {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      background: #fff;
+    }
+    .search-grid {
+      display: flex;
+      gap: 6px;
+    }
+    .search-grid input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .search-grid input:focus {
+      border-color: #007bff;
+      outline: none;
+    }
+    .quick-filter-row {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #495057;
+      flex: 1;
+    }
+    .btn-sm-light {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #6c757d;
+    }
+
+    .a4-status-bar {
+      background: #fff0f6;
+      border: 1px solid #f8bbd0;
+      color: #ad1457;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.4;
+    }
+
+    .history-list {
+      height: 250px;
+      overflow-y: auto;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 6px;
+      background: #fcfcfc;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #ffffff;
+    }
+    .history-item:last-child {
+      margin-bottom: 0;
+    }
+    .history-info {
+      flex: 1;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .history-info:hover {
+      color: #007bff;
+    }
+    .page-badge {
+      display: inline-block;
+      background: #e3f2fd;
+      color: #0d47a1;
+      border: 1px solid #bbdefb;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+    .btn-del {
+      background-color: #dc3545;
+      padding: 5px 10px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+
+    .a4-export-card {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .page-range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #831843;
+      margin-bottom: 8px;
+    }
+    .page-range-row input {
+      width: 54px;
+      padding: 4px;
+      text-align: center;
+      border: 1px solid #f472b6;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .btn-export-a4 {
+      background-color: #e83e8c;
+      width: 100%;
+      padding: 9px;
+      font-size: 13px;
+    }
+
+    .manage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-backup { background-color: #17a2b8; font-size: 12px; padding: 8px 4px; }
+    .btn-restore { background-color: #6f42c1; font-size: 12px; padding: 8px 4px; }
+    .btn-del-filtered { background-color: #dc3545; font-size: 12px; padding: 8px 4px; }
+
+    /* ป๊อปอัปดูข้อมูลเก่า */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 384px;
+      max-width: 100%;
+    }
+    .modal-receipt {
+      width: 100%;
+      background: #ffffff;
+      color: #000000;
+      padding: 16px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .modal-info-line {
+      font-size: 18px;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .modal-items-box {
+      margin: 12px 0;
+      padding: 10px 0;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+      font-size: 18px;
+      line-height: 1.5;
+      display: flex;
+    }
+    .modal-col {
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .modal-col-right {
+      flex: 1;
+      padding-left: 8px;
+      margin-left: 8px;
+      border-left: 1px dashed #000;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .modal-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .modal-sub-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-load-edit { background-color: #fd7e14; flex: 1; }
+    .btn-close-modal { background-color: #343a40; flex: 1; }
+
+    /* ปรับอัตโนมัติเมื่อหดจอหรือแบ่งหน้าจอ (Split Screen) บนแท็บเล็ต */
+    @media (max-width: 720px) {
+      body {
+        padding: 10px;
+      }
+      .main-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      .left-column,
+      .right-column {
+        width: 100%;
+        max-width: 380px;
+      }
+      .btn-tool-hl,
+      .btn-tool-bold,
+      .btn-tool-unformat {
+        padding: 7px 9px;
+        font-size: 13px;
+      }
+      .btn-del {
+        padding: 7px 11px;
+        font-size: 13px;
+      }
+    }
+  </style>
+
+  
+  
+</head>
+
+
+<body>
+  <!-- หน้าต่างล็อกรหัสผ่านก่อนเข้าใช้งาน -->
+  <div id="lock-screen" style="position:fixed; top:0; left:0; right:0; bottom:0; background:#1e293b; z-index:99999; display:flex; justify-content:center; align-items:center; padding:16px;">
+    <div style="background:#ffffff; padding:28px 24px; border-radius:10px; width:340px; max-width:100%; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+      <div style="font-size:36px; margin-bottom:8px;">🔒</div>
+      <h3 style="margin:0 0 6px 0; color:#1e293b; font-size:19px;">ระบบบันทึกใบเสร็จ 58mm</h3>
+      <p style="margin:0 0 16px 0; color:#64748b; font-size:13px;">กรุณากรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+      <input type="password" id="inp-passcode" placeholder="ใส่รหัสผ่าน..." style="width:100%; padding:10px; font-size:18px; text-align:center; border:2px solid #cbd5e1; border-radius:6px; margin-bottom:12px; outline:none;">
+      <button type="button" id="btn-unlock" style="width:100%; background:#10b981; padding:11px; font-size:15px; border-radius:6px;">เข้าสู่ระบบ</button>
+      <div id="lock-error" style="color:#dc3545; font-size:13px; margin-top:10px; display:none; font-weight:bold;">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+    </div>
+  </div>
+
+
+  <div class="main-container">
+    <!-- คอลัมน์ซ้าย: ใบเสร็จ 58mm -->
+    <div class="left-column">
+            <div class="receipt-sheet">
+        <div class="row-field">
+          <label>วันที่:</label>
+          <input type="date" id="inp-date">
+        </div>
+
+        <div class="row-field">
+          <label>พนักงาน:</label>
+          <select id="inp-staff">
+            <option value="">- ไม่ระบุ -</option>
+          </select>
+          <button type="button" class="btn-staff-act btn-staff-add" id="btn-add-staff" title="เพิ่มชื่อพนักงาน">+</button>
+          <button type="button" class="btn-staff-act btn-staff-del" id="btn-del-staff" title="ลบพนักงานที่เลือก">-</button>
+        </div>
+
+        <div class="row-field">
+          <label>ลูกค้า:</label>
+          <input type="text" id="inp-customer" placeholder="พิมพ์ชื่อลูกค้า...">
+        </div>
+
+
+
+                <div class="items-area">
+          
+		            <div class="editor-toolbar">
+            <button type="button" class="btn-tool-hl hl-yellow" id="btn-hl-yellow">เหลือง</button>
+            <button type="button" class="btn-tool-hl hl-green" id="btn-hl-green">เขียว</button>
+            <button type="button" class="btn-tool-hl hl-blue" id="btn-hl-blue">ฟ้า</button>
+            <button type="button" class="btn-tool-hl hl-pink" id="btn-hl-pink">ชมพู</button>
+            <button type="button" class="btn-tool-bold" id="btn-format-bold">หนา</button>
+            <button type="button" class="btn-tool-unformat" id="btn-format-clear">ล้างสี</button>
+          </div>
+
+          <div class="items-2col-grid">
+            <div class="rich-editor" id="inp-items" contenteditable="true" data-placeholder="ช่องซ้าย..."></div>
+            <div class="col-divider-hint"></div>
+            <div class="rich-editor" id="inp-items-right" contenteditable="true" data-placeholder="ช่องขวา (ถ้ามี)..."></div>
+          </div>
+        </div>
+
+
+        <div class="total-row">
+          <span>รวมเป็นเงิน</span>
+          <div>
+            <input type="number" id="inp-total" placeholder="0.00" step="0.01"> บาท
+          </div>
+        </div>
+      </div>
+
+            <div class="btn-row">
+        <button type="button" class="btn-save" id="btn-save">บันทึกและส่งออกรูปภาพ</button>
+        <button type="button" class="btn-clear" id="btn-clear">ล้างช่อง</button>
+      </div>
+	   <button type="button" style="background-color:#20c997; width:100%;" id="btn-save-share">บันทึกและแชร์ทันที (ส่งเข้าเครื่องพิมพ์)</button>
+	  </div>
+
+
+    <!-- คอลัมน์ขวา: รายการที่บันทึกและเครื่องมือ -->
+    <div class="right-column">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid #eee;">
+        <h3 style="margin:0; font-size:16px; color:#333;">รายการที่บันทึกไว้</h3>
+        <span id="sync-badge" style="font-size:12px; font-weight:bold; color:#0d6efd; background:#e7f1ff; padding:3px 8px; border-radius:12px;">กำลังเชื่อมต่อ...</span>
+      </div>
+
+
+      <div class="filter-card">
+        <div class="date-grid">
+          <strong>ตั้งแต่:</strong>
+          <input type="date" id="filter-start">
+          <strong>ถึง:</strong>
+          <input type="date" id="filter-end">
+        </div>
+		        <div class="date-grid" style="grid-template-columns: auto 1fr;">
+          <strong>พนักงาน:</strong>
+          <select id="filter-staff" style="padding:5px 6px; border:1px solid #ccc; border-radius:4px; font-family:inherit; font-size:13px; background:#fff;">
+            <option value="__ALL__">-- พนักงานทุกคน --</option>
+          </select>
+        </div>
+
+        <div class="search-grid">
+          <input type="text" id="inp-search" placeholder="ค้นหา (เว้นวรรคเพื่อหาหลายคำ)...">
+          <button type="button" class="btn-sm-light" id="btn-clear-search">ล้าง</button>
+        </div>
+        <div class="quick-filter-row">
+          <button type="button" class="btn-sm" id="btn-filter-today">เฉพาะวันนี้</button>
+          <button type="button" class="btn-sm" id="btn-filter-all">แสดงทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="a4-status-bar" id="a4-status-bar">ยังไม่มีข้อมูลในหน้า A4</div>
+
+      <div class="history-list" id="history-list"></div>
+
+      <div class="a4-export-card">
+        <div class="page-range-row">
+          <span>ส่งออก A4 แผ่นที่:</span>
+          <input type="number" id="inp-page-from" min="1" value="1">
+          <span>ถึง</span>
+          <input type="number" id="inp-page-to" min="1" value="1">
+          <span id="lbl-max-page">(จาก 0)</span>
+        </div>
+        <button type="button" class="btn-export-a4" id="btn-export-a4">ส่งออกรูปภาพ A4 (เรียง 3 คอลัมน์)</button>
+      </div>
+
+      <div class="manage-grid">
+        <button type="button" class="btn-backup" id="btn-backup">สำรอง (0)</button>
+        <button type="button" class="btn-restore" id="btn-restore">กู้คืนข้อมูล</button>
+        <button type="button" class="btn-del-filtered" id="btn-del-filtered">ลบที่เลือก (0)</button>
+        <input type="file" id="inp-restore-file" accept=".json" style="display:none;">
+      </div>
+    </div>
+  </div>
+  
+    <!-- ป๊อปอัปแสดงรูปภาพ A4 ทีละแผ่น (แก้ปัญหา Chrome บน Android บล็อกการโหลดหลายไฟล์พร้อมกัน) -->
+  <div class="modal-overlay" id="a4-modal">
+    <div class="modal-box" style="width: 420px; max-width: 96vw;">
+      <div style="background:#fff; width:100%; padding:14px; border-radius:6px; max-height:82vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:8px;">
+          <strong style="font-size:16px; color:#ad1457;">รูปภาพ A4 ที่สร้างเสร็จแล้ว</strong>
+          <button type="button" style="background:#343a40; padding:5px 12px; font-size:13px;" id="btn-close-a4-modal">ปิด</button>
+        </div>
+        <div id="a4-pages-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ป๊อปอัปดูข้อมูลเก่า -->
+  <div class="modal-overlay" id="view-modal">
+    <div class="modal-box">
+            <div class="modal-receipt">
+        <div class="modal-info-line"><strong>วันที่:</strong> <span id="mod-date">-</span></div>
+        <div class="modal-info-line" id="mod-staff-row" style="display:none;"><strong>พนักงาน:</strong> <span id="mod-staff">-</span></div>
+        <div class="modal-info-line"><strong>ลูกค้า:</strong> <span id="mod-customer">-</span></div>
+
+
+        <div class="modal-items-box" id="mod-items-box">
+          <div class="modal-col" id="mod-items-left">-</div>
+          <div class="modal-col-right" id="mod-items-right" style="display:none;"></div>
+        </div>
+        <div class="total-row">
+          <span>รวมเป็นเงิน</span>
+          <span id="mod-total">0.00 บาท</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+                <button type="button" class="btn-export" id="btn-mod-export">บันทึกรูปภาพใบนี้ (58mm PNG)</button>
+        <button type="button" class="btn-export" style="background-color:#20c997;" id="btn-mod-share">แชร์ / ส่งเข้าแอปเครื่องพิมพ์ (Android)</button>
+
+        <div class="modal-sub-actions">
+          <button type="button" class="btn-load-edit" id="btn-mod-load">ดึงไปแก้ไขในช่องกรอก</button>
+          <button type="button" class="btn-close-modal" id="btn-mod-close">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ 
+
+
+  <script>
+  
+      // ▼ ตั้งรหัสผ่านเข้าหน้าเว็บของคุณในเครื่องหมายคำพูดด้านล่างนี้ ▼
+    var APP_PASSCODE = "130833";
+    var PASS_STORAGE_KEY = "receipt_58mm_unlocked_v1";
+
+    function checkUnlockState() {
+      try {
+        if (localStorage.getItem(PASS_STORAGE_KEY) === APP_PASSCODE) {
+          document.getElementById('lock-screen').style.display = 'none';
+        }
+      } catch (e) {}
+    }
+
+    function tryUnlock() {
+      var val = document.getElementById('inp-passcode').value;
+      if (val === APP_PASSCODE) {
+        try {
+          localStorage.setItem(PASS_STORAGE_KEY, APP_PASSCODE);
+        } catch (e) {}
+        document.getElementById('lock-screen').style.display = 'none';
+      } else {
+        document.getElementById('lock-error').style.display = 'block';
+        document.getElementById('inp-passcode').value = '';
+        document.getElementById('inp-passcode').focus();
+      }
+    }
+
+    checkUnlockState();
+    document.getElementById('btn-unlock').onclick = tryUnlock;
+    document.getElementById('inp-passcode').onkeypress = function(e) {
+      if (e.key === 'Enter') tryUnlock();
+    };
+
+  
+  
+    var STORAGE_KEY = 'receipt_58mm_direct_v1';
+    var fallbackData = [];
+    var currentViewingItem = null;
+    var editingRecordId = null;
+	
+	    var STAFF_KEY = 'receipt_58mm_staff_list';
+    var fallbackStaff = [];
+
+    function loadStaffList() {
+      try {
+        var raw = localStorage.getItem(STAFF_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return fallbackStaff;
+    }
+
+           function saveStaffList(arr) {
+      fallbackStaff = arr;
+      try {
+        localStorage.setItem(STAFF_KEY, JSON.stringify(arr));
+      } catch (e) {}
+      pushCloudData('staff_list', arr, false);
+    }
+
+
+        function renderStaffSelect(selectedName) {
+      var list = loadStaffList();
+      var sel = document.getElementById('inp-staff');
+      sel.innerHTML = '<option value="">- ไม่ระบุ -</option>';
+      for (var i = 0; i < list.length; i++) {
+        var name = list.slice(i, i + 1).pop();
+        var opt = document.createElement('option');
+        opt.value = name;
+        opt.innerText = name;
+        sel.appendChild(opt);
+      }
+      if (selectedName) {
+        if (list.indexOf(selectedName) === -1) {
+          var tempOpt = document.createElement('option');
+          tempOpt.value = selectedName;
+          tempOpt.innerText = selectedName;
+          sel.appendChild(tempOpt);
+        }
+        sel.value = selectedName;
+      }
+
+      // อัปเดตตัวเลือกในช่องกรองฝั่งขวาด้วย
+      var filterSel = document.getElementById('filter-staff');
+      if (filterSel) {
+        var prevFilter = filterSel.value || '__ALL__';
+        filterSel.innerHTML = '<option value="__ALL__">-- พนักงานทุกคน --</option><option value="__NONE__">- ไม่ระบุพนักงาน -</option>';
+        for (var j = 0; j < list.length; j++) {
+          var sName = list.slice(j, j + 1).pop();
+          var fOpt = document.createElement('option');
+          fOpt.value = sName;
+          fOpt.innerText = sName;
+          filterSel.appendChild(fOpt);
+        }
+        filterSel.value = prevFilter;
+        if (filterSel.selectedIndex === -1) filterSel.value = '__ALL__';
+      }
+    }
+
+
+
+    function loadAllRecords() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (err) {}
+      return fallbackData;
+    }
+
+   // ▼ วางลิงก์ Realtime Database URL ของคุณในเครื่องหมายคำพูดด้านล่างนี้ ▼
+       var MY_FIREBASE_URL = "https://receipt-33-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    var fbDb = true;
+
+    function setSyncStatus(text, isOk) {
+      var badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      badge.innerText = text;
+      badge.style.color = isOk ? '#155724' : '#856404';
+      badge.style.background = isOk ? '#d4edda' : '#fff3cd';
+    }
+
+    function pushCloudData(path, dataObj, showStatus) {
+      if (!MY_FIREBASE_URL) return;
+      if (showStatus) setSyncStatus('กำลังบันทึกขึ้นคลาวด์...', false);
+
+      fetch(MY_FIREBASE_URL + '/' + path + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataObj)
+      }).then(function(res) {
+        if (res.ok) {
+          if (showStatus) setSyncStatus('ออนไลน์ (ซิงก์แล้ว ✔)', true);
+        } else {
+          if (showStatus) setSyncStatus('ซิงก์ไม่สำเร็จ (เช็ก Rules)', false);
+        }
+      }).catch(function() {
+        if (showStatus) setSyncStatus('ออฟไลน์ (รอเน็ต)', false);
+      });
+    }
+
+    function saveAllRecords(list) {
+      fallbackData = list;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {}
+      pushCloudData('receipts_data', list, true);
+    }
+
+
+
+    function getTodayString() {
+      var now = new Date();
+      var y = now.getFullYear();
+      var m = ('0' + (now.getMonth() + 1)).slice(-2);
+      var d = ('0' + now.getDate()).slice(-2);
+      return y + '-' + m + '-' + d;
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '-';
+      var arr = isoDate.split('-');
+      if (arr.length !== 3) return isoDate;
+      return arr.slice().reverse().join('/');
+    }
+
+        function getFilteredRecords() {
+      var all = loadAllRecords();
+      var startVal = document.getElementById('filter-start').value;
+      var endVal = document.getElementById('filter-end').value;
+      var staffFilter = document.getElementById('filter-staff').value;
+      var searchRaw = (document.getElementById('inp-search').value || '').trim().toLowerCase();
+      var keywords = searchRaw ? searchRaw.split(/\s+/) : [];
+
+      return all.filter(function(item) {
+        var d = item.date || '';
+        if (startVal && d < startVal) return false;
+        if (endVal && d > endVal) return false;
+
+        // กรองตามพนักงานที่เลือกแยกต่างหาก (ไม่ปนกับชื่อลูกค้า)
+        var itemStaff = (item.staff || '').trim();
+        if (staffFilter === '__NONE__') {
+          if (itemStaff !== '') return false;
+        } else if (staffFilter && staffFilter !== '__ALL__') {
+          if (itemStaff !== staffFilter) return false;
+        }
+
+        // ค้นหาคำในชื่อลูกค้าและรายการสินค้า (ตัดชื่อพนักงานออกเพื่อไม่ให้ซ้ำซ้อน)
+        if (keywords.length > 0) {
+          var fullText = (
+            (item.customer || '') + ' ' +
+            (item.items || '') + ' ' +
+            (item.itemsRight || '')
+          ).toLowerCase();
+
+          for (var i = 0; i < keywords.length; i++) {
+            var kw = keywords.slice(i, i + 1).pop();
+            if (fullText.indexOf(kw) === -1) {
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    }
+
+
+
+        // แปลง HTML ในกล่องข้อความให้เป็นรายการตัวอักษรพร้อมสถานะไฮไลท์และตัวหนา
+       function parseRichHtmlToLines(htmlStr) {
+      var temp = document.createElement('div');
+      temp.innerHTML = htmlStr || '';
+      var lines = [[]];
+
+      function walk(node, hlColor, isBold) {
+        if (node.nodeType === 3) {
+          var txt = node.nodeValue.replace(/\r/g, '');
+          var parts = txt.split('\n');
+          for (var i = 0; i < parts.length; i++) {
+            if (i > 0) lines.push([]);
+            var str = parts.slice(i, i + 1).pop();
+            for (var c = 0; c < str.length; c++) {
+              lines.slice(-1).pop().push({
+                ch: str.charAt(c),
+                hl: hlColor,
+                bold: isBold
+              });
+            }
+          }
+        } else if (node.nodeType === 1) {
+          var tag = node.tagName.toUpperCase();
+          var nextHl = hlColor;
+          if (tag === 'MARK') {
+            nextHl = '#fff59d';
+          }
+          if (node.style && node.style.backgroundColor && node.style.backgroundColor !== 'transparent' && node.style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+            nextHl = node.style.backgroundColor;
+          }
+          var nextBold = isBold || tag === 'B' || tag === 'STRONG' || (node.style && (node.style.fontWeight === 'bold' || parseInt(node.style.fontWeight, 10) >= 600));
+
+          if (tag === 'BR') {
+            lines.push([]);
+            return;
+          }
+          var isBlock = (tag === 'DIV' || tag === 'P');
+          if (isBlock && lines.slice(-1).pop().length > 0) {
+            lines.push([]);
+          }
+          for (var k = 0; k < node.childNodes.length; k++) {
+            walk(node.childNodes.item(k), nextHl, nextBold);
+          }
+          if (isBlock) {
+            lines.push([]);
+          }
+        }
+      }
+
+      walk(temp, null, false);
+      while (lines.length > 1 && lines.slice(-1).pop().length === 0) {
+        lines.pop();
+      }
+      return lines;
+    }
+
+    function wrapRichLines(ctx, richLines, maxWidth, fontSize) {
+      var output = [];
+      for (var p = 0; p < richLines.length; p++) {
+        var charArr = richLines.slice(p, p + 1).pop();
+        if (charArr.length === 0) {
+          output.push([]);
+          continue;
+        }
+        var currentLine = [];
+        var currentW = 0;
+        for (var c = 0; c < charArr.length; c++) {
+          var token = charArr.slice(c, c + 1).pop();
+          ctx.font = (token.bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
+          var chW = ctx.measureText(token.ch).width;
+          if (currentW + chW > maxWidth && currentLine.length > 0) {
+            output.push(currentLine);
+            currentLine = [token];
+            currentW = chW;
+          } else {
+            currentLine.push(token);
+            currentW += chW;
+          }
+        }
+        output.push(currentLine);
+      }
+      return output;
+    }
+
+    function drawRichLine(ctx, tokenArr, startX, baselineY, fontSize, lineH) {
+      var curX = startX;
+      for (var i = 0; i < tokenArr.length; i++) {
+        var t = tokenArr.slice(i, i + 1).pop();
+        ctx.font = (t.bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
+        var w = ctx.measureText(t.ch).width;
+        if (t.hl) {
+          ctx.fillStyle = t.hl;
+          ctx.fillRect(curX, baselineY - fontSize - 2, w + 0.5, lineH - 4);
+          ctx.fillStyle = '#000000';
+        }
+        ctx.fillText(t.ch, curX, baselineY);
+        curX += w;
+      }
+    }
+
+
+    function drawDashedLine(ctx, x1, x2, y) {
+      ctx.beginPath();
+      for (var x = x1; x < x2; x += 8) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(Math.min(x + 4, x2), y);
+      }
+      ctx.stroke();
+    }
+
+    function drawVerticalDashedLine(ctx, x, y1, y2) {
+      ctx.beginPath();
+      for (var y = y1; y < y2; y += 8) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, Math.min(y + 4, y2));
+      }
+      ctx.stroke();
+    }
+
+           function buildSingleReceiptCanvas(dataObj) {
+      var dateText = formatDisplayDate(dataObj.date);
+      var customerText = (dataObj.customer || '').trim() || '-';
+      var staffText = (dataObj.staff || '').trim();
+      var leftRaw = (dataObj.items || '').trim();
+      var rightRaw = (dataObj.itemsRight || '').trim();
+      var hasRight = rightRaw.replace(/<[^>]*>/g, '').trim().length > 0;
+
+      if (!leftRaw && !hasRight) {
+        leftRaw = '-';
+      }
+
+      var totalNum = parseFloat(dataObj.total) || 0;
+      var totalText = totalNum.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' บาท';
+
+      var width = 384;
+      var pad = 16;
+      var maxW = width - (pad * 2);
+      var colGap = 16;
+      var halfW = Math.floor((maxW - colGap) / 2);
+      var fontSize = 22;
+      var lineH = 32;
+
+      var measureCanvas = document.createElement('canvas');
+      var mCtx = measureCanvas.getContext('2d');
+
+      var custRich = parseRichHtmlToLines('ลูกค้า: ' + customerText);
+      var custLines = wrapRichLines(mCtx, custRich, maxW, fontSize);
+
+      var staffLines = [];
+      if (staffText) {
+        var staffRich = parseRichHtmlToLines('พนักงาน: ' + staffText);
+        staffLines = wrapRichLines(mCtx, staffRich, maxW, fontSize);
+      }
+
+      var leftRich = parseRichHtmlToLines(leftRaw);
+      var rightRich = hasRight ? parseRichHtmlToLines(rightRaw) : [];
+
+      var leftLines = [];
+      var rightLines = [];
+      var itemRowCount = 0;
+
+      if (hasRight) {
+        leftLines = wrapRichLines(mCtx, leftRich, halfW, fontSize);
+        rightLines = wrapRichLines(mCtx, rightRich, halfW, fontSize);
+        itemRowCount = Math.max(leftLines.length, rightLines.length);
+      } else {
+        leftLines = wrapRichLines(mCtx, leftRich, maxW, fontSize);
+        itemRowCount = leftLines.length;
+      }
+
+      var headerRows = custLines.length + staffLines.length;
+      var height = 50 + (headerRows * lineH) + 26 + (itemRowCount * lineH) + 74;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#000000';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1;
+
+            var y = 36;
+      ctx.textAlign = 'left';
+      ctx.font = fontSize + 'px Tahoma, sans-serif';
+      ctx.fillText('วันที่: ' + dateText, pad, y);
+
+      for (var s = 0; s < staffLines.length; s++) {
+        y += lineH;
+        drawRichLine(ctx, staffLines.slice(s, s + 1).pop(), pad, y, fontSize, lineH);
+      }
+
+      for (var i = 0; i < custLines.length; i++) {
+        y += lineH;
+        drawRichLine(ctx, custLines.slice(i, i + 1).pop(), pad, y, fontSize, lineH);
+      }
+
+      y += 16;
+      var topLineY = y;
+      drawDashedLine(ctx, pad, width - pad, topLineY);
+
+      if (hasRight) {
+        var rightStartX = pad + halfW + colGap;
+        for (var j = 0; j < itemRowCount; j++) {
+          y += lineH;
+          if (j < leftLines.length) {
+            drawRichLine(ctx, leftLines.slice(j, j + 1).pop(), pad, y, fontSize, lineH);
+          }
+          if (j < rightLines.length) {
+            drawRichLine(ctx, rightLines.slice(j, j + 1).pop(), rightStartX, y, fontSize, lineH);
+          }
+        }
+        y += 18;
+        drawDashedLine(ctx, pad, width - pad, y);
+        drawVerticalDashedLine(ctx, width / 2, topLineY, y);
+      } else {
+        for (var k = 0; k < leftLines.length; k++) {
+          y += lineH;
+          drawRichLine(ctx, leftLines.slice(k, k + 1).pop(), pad, y, fontSize, lineH);
+        }
+        y += 18;
+        drawDashedLine(ctx, pad, width - pad, y);
+      }
+
+      y += 38;
+      ctx.font = 'bold 24px Tahoma, sans-serif';
+      ctx.fillText('รวมเป็นเงิน', pad, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(totalText, width - pad, y);
+
+      return canvas;
+    }
+
+
+
+	
+
+
+    function calculateA4Layout(recordsDesc) {
+      var ordered = recordsDesc.slice().reverse();
+      var a4H = 2339;
+      var targetReceiptW = 457;
+      var scale = targetReceiptW / 384;
+      var marginTop = 60;
+      var marginBottom = 60;
+      var gapY = 32;
+      var usableH = a4H - marginTop - marginBottom;
+
+      var pageNum = 1;
+      var colIndex = 0;
+      var currentY = marginTop;
+      var placementMap = {};
+
+      for (var i = 0; i < ordered.length; i++) {
+        var rec = ordered.slice(i, i + 1).pop();
+        var rCanvas = buildSingleReceiptCanvas(rec);
+        var drawH = Math.round(rCanvas.height * scale);
+
+        if (currentY + drawH > a4H - marginBottom && currentY > marginTop) {
+          if (colIndex < 2) {
+            colIndex++;
+            currentY = marginTop;
+          } else {
+            pageNum++;
+            colIndex = 0;
+            currentY = marginTop;
+          }
+        }
+
+        placementMap[rec.id] = {
+          page: pageNum,
+          col: colIndex + 1,
+          y: currentY,
+          h: drawH
+        };
+
+        currentY += drawH + gapY;
+      }
+
+      var lastColFilled = Math.min(100, Math.round(((currentY - marginTop) / usableH) * 100));
+      var lastPagePercent = Math.min(100, Math.round(((colIndex * 100) + lastColFilled) / 3));
+
+      return {
+        totalPages: ordered.length === 0 ? 0 : pageNum,
+        lastCol: colIndex + 1,
+        lastPagePercent: lastPagePercent,
+        map: placementMap
+      };
+    }
+
+        function openViewModal(item) {
+      currentViewingItem = item;
+      var showTotal = (parseFloat(item.total) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('mod-date').innerText = formatDisplayDate(item.date);
+      document.getElementById('mod-customer').innerText = item.customer || '-';
+	  var staffRow = document.getElementById('mod-staff-row');
+if (item.staff) {
+  staffRow.style.display = 'block';
+  document.getElementById('mod-staff').innerText = item.staff;
+} else {
+  staffRow.style.display = 'none';
+}
+
+
+      var leftVal = (item.items || '').trim();
+      var rightVal = (item.itemsRight || '').trim();
+      document.getElementById('mod-items-left').innerHTML = leftVal || '-';
+
+      var rightBox = document.getElementById('mod-items-right');
+      var hasRightText = rightVal.replace(/<[^>]*>/g, '').trim().length > 0;
+      if (hasRightText) {
+        rightBox.style.display = 'block';
+        rightBox.innerHTML = rightVal;
+      } else {
+        rightBox.style.display = 'none';
+        rightBox.innerHTML = '';
+      }
+
+      document.getElementById('mod-total').innerText = showTotal + ' บาท';
+      document.getElementById('view-modal').style.display = 'flex';
+    }
+
+    function closeViewModal() {
+      document.getElementById('view-modal').style.display = 'none';
+      currentViewingItem = null;
+    }
+
+           function renderHistoryList() {
+      var records = getFilteredRecords();
+      var container = document.getElementById('history-list');
+      var statusBar = document.getElementById('a4-status-bar');
+      var inpFrom = document.getElementById('inp-page-from');
+      var inpTo = document.getElementById('inp-page-to');
+      var lblMax = document.getElementById('lbl-max-page');
+      container.innerHTML = '';
+
+      document.getElementById('btn-backup').innerText = 'สำรอง (' + records.length + ')';
+      document.getElementById('btn-del-filtered').innerText = 'ลบ (' + records.length + ')';
+
+      if (records.length === 0) {
+        statusBar.innerText = 'ไม่พบข้อมูลในช่วงที่เลือก (0 แผ่น)';
+        inpFrom.value = 1;
+        inpTo.value = 1;
+        lblMax.innerText = '(จาก 0)';
+        container.innerHTML = '<div style="color:#888; font-size:13px; text-align:center; padding:20px;">ไม่มีรายการ</div>';
+        return;
+      }
+
+      var sumAmount = 0;
+      for (var s = 0; s < records.length; s++) {
+        sumAmount += parseFloat(records.slice(s, s + 1).pop().total) || 0;
+      }
+      var sumText = sumAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      var layout = calculateA4Layout(records);
+      statusBar.innerHTML = 'พบ ' + records.length + ' ใบ | ยอดรวม <u>' + sumText + ' บาท</u><br><small style="font-weight:normal;">จัดลง A4 ได้ ' + layout.totalPages + ' แผ่น (แผ่นล่าสุดใช้ไป ' + layout.lastPagePercent + '% - คอลัมน์ ' + layout.lastCol + '/3)</small>';
+
+      inpFrom.value = 1;
+      inpFrom.max = layout.totalPages;
+      inpTo.value = layout.totalPages;
+      inpTo.max = layout.totalPages;
+      lblMax.innerText = '(จาก ' + layout.totalPages + ')';
+
+      for (var i = 0; i < records.length; i++) {
+        (function(item) {
+          var row = document.createElement('div');
+          row.className = 'history-item';
+
+          var info = document.createElement('div');
+          info.className = 'history-info';
+          var showTotal = (parseFloat(item.total) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 });
+          var pos = layout.map[item.id];
+          var badgeHtml = pos ? '<br><span class="page-badge">A4 แผ่น ' + pos.page + ' • คอลัมน์ ' + pos.col + '</span>' : '';
+          var staffTag = item.staff ? (' <span style="color:#007bff; font-size:12px;">(พนง: ' + item.staff + ')</span>') : '';
+
+          info.innerHTML = '<strong>' + item.customer + '</strong>' + staffTag + '<br><small>' + formatDisplayDate(item.date) + ' | ' + showTotal + ' บาท</small>' + badgeHtml;
+          info.onclick = function() {
+            openViewModal(item);
+          };
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-del';
+          del.innerText = 'ลบ';
+          del.onclick = function() {
+            if (!confirm('ลบรายการนี้ใช่หรือไม่?')) return;
+            var filtered = loadAllRecords().filter(function(x) { return x.id !== item.id; });
+            saveAllRecords(filtered);
+            renderHistoryList();
+          };
+
+          row.appendChild(info);
+          row.appendChild(del);
+          container.appendChild(row);
+        })(records.slice(i, i + 1).pop());
+      }
+    }
+
+    function handleSave(isShareMode) {
+      var dateVal = document.getElementById('inp-date').value;
+      var customerVal = document.getElementById('inp-customer').value.trim();
+      var staffVal = document.getElementById('inp-staff').value;
+      var itemsHtml = document.getElementById('inp-items').innerHTML.trim();
+      var itemsRightHtml = document.getElementById('inp-items-right').innerHTML.trim();
+      var plainLeft = document.getElementById('inp-items').innerText.trim();
+      var plainRight = document.getElementById('inp-items-right').innerText.trim();
+      var totalVal = document.getElementById('inp-total').value;
+
+      if (!customerVal && !plainLeft && !plainRight) {
+        alert('กรุณาพิมพ์ชื่อลูกค้าหรือรายการก่อนบันทึกครับ');
+        return;
+      }
+
+      var targetRecord = {
+        id: (editingRecordId !== null) ? editingRecordId : Date.now(),
+        date: dateVal,
+        customer: customerVal || 'ไม่ระบุชื่อ',
+        staff: staffVal,
+        items: plainLeft ? itemsHtml : '',
+        itemsRight: plainRight ? itemsRightHtml : '',
+        total: totalVal || '0'
+      };
+
+      var records = loadAllRecords();
+
+      if (editingRecordId !== null) {
+        for (var i = 0; i < records.length; i++) {
+          var item = records.slice(i, i + 1).pop();
+          if (item.id === editingRecordId) {
+            records.splice(i, 1, targetRecord);
+            break;
+          }
+        }
+      } else {
+        records.unshift(targetRecord);
+      }
+
+      saveAllRecords(records);
+      renderHistoryList();
+
+      if (isShareMode === true) {
+        shareReceiptImage(targetRecord);
+      } else {
+        generateReceiptPNG(targetRecord);
+      }
+
+      handleClear();
+    }
+
+
+           
+
+    function handleClear() {
+      editingRecordId = null;
+      document.getElementById('btn-save').innerText = 'บันทึกและส่งออกรูปภาพ';
+      document.getElementById('inp-date').value = getTodayString();
+      document.getElementById('inp-customer').value = '';
+      document.getElementById('inp-staff').value = '';
+      document.getElementById('inp-items').innerHTML = '';
+      document.getElementById('inp-items-right').innerHTML = '';
+      document.getElementById('inp-total').value = '';
+    }
+
+
+
+        function handleBackup() {
+      var records = getFilteredRecords();
+      if (records.length === 0) {
+        alert('ไม่มีข้อมูลในช่วงที่เลือกสำหรับสำรอง');
+        return;
+      }
+      var startVal = document.getElementById('filter-start').value;
+      var endVal = document.getElementById('filter-end').value;
+      var dateLabel = 'All';
+      if (startVal && endVal) {
+        dateLabel = (startVal === endVal) ? startVal : (startVal + '_to_' + endVal);
+      } else if (startVal) {
+        dateLabel = 'From_' + startVal;
+      } else if (endVal) {
+        dateLabel = 'To_' + endVal;
+      }
+
+      var jsonStr = JSON.stringify(records, null, 2);
+      var blob = new Blob([jsonStr], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'Backup_' + dateLabel + '_' + records.length + 'items.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+
+        function handleRestoreFile(event) {
+      var file = event.target.files.item(0);
+      if (!file) return;
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) {
+            alert('รูปแบบไฟล์ไม่ถูกต้อง');
+            return;
+          }
+          var current = loadAllRecords();
+          var existingIds = {};
+          for (var i = 0; i < current.length; i++) {
+            var item = current.slice(i, i + 1).pop();
+            existingIds[item.id] = true;
+          }
+
+          var staffList = loadStaffList();
+          var staffUpdated = false;
+          var addedCount = 0;
+
+          for (var j = 0; j < imported.length; j++) {
+            var rec = imported.slice(j, j + 1).pop();
+            if (rec && rec.id) {
+              if (!existingIds[rec.id]) {
+                current.push(rec);
+                addedCount++;
+              }
+              // ดึงชื่อพนักงานจากใบเสร็จที่กู้คืน มาเพิ่มเข้าลิสต์พนักงานอัตโนมัติ
+              var stName = (rec.staff || '').trim();
+              if (stName && staffList.indexOf(stName) === -1) {
+                staffList.push(stName);
+                staffUpdated = true;
+              }
+            }
+          }
+
+          if (staffUpdated) {
+            saveStaffList(staffList);
+            renderStaffSelect('');
+          }
+
+          current.sort(function(a, b) { return (b.id || 0) - (a.id || 0); });
+          saveAllRecords(current);
+          renderHistoryList();
+          alert('กู้คืนข้อมูลสำเร็จ (เพิ่มเข้ามา ' + addedCount + ' รายการ)');
+        } catch (err) {
+          alert('ไม่สามารถอ่านไฟล์ได้ กรุณาเลือกไฟล์ .json ที่สำรองไว้');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+
+        function generateReceiptPNG(dataObj) {
+      var canvas = buildSingleReceiptCanvas(dataObj);
+      var datePart = (dataObj.date || getTodayString()).replace(/[^0-9-]/g, '');
+      var idPart = dataObj.id || Date.now();
+      var link = document.createElement('a');
+      link.download = 'Receipt_' + datePart + '_' + idPart + '.png';
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function shareReceiptImage(dataObj) {
+      var canvas = buildSingleReceiptCanvas(dataObj);
+      var datePart = (dataObj.date || getTodayString()).replace(/[^0-9-]/g, '');
+      var fileName = 'Receipt_' + datePart + '_' + (dataObj.id || Date.now()) + '.png';
+
+      if (navigator.share && canvas.toBlob) {
+        canvas.toBlob(function(blob) {
+          if (!blob) {
+            generateReceiptPNG(dataObj);
+            return;
+          }
+          var file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({
+              files: [file],
+              title: 'Receipt 58mm'
+            }).catch(function() {});
+          } else {
+            generateReceiptPNG(dataObj);
+          }
+        }, 'image/png');
+      } else {
+        alert('อุปกรณ์หรือหน้าต่างนี้ไม่รองรับการแชร์โดยตรง ระบบจะบันทึกเป็นไฟล์รูปภาพให้แทนครับ');
+        generateReceiptPNG(dataObj);
+      }
+    }
+
+       function exportAllToA4() {
+      var records = getFilteredRecords().slice().reverse();
+      if (records.length === 0) {
+        alert('ไม่มีข้อมูลในช่วงที่เลือกสำหรับส่งออก');
+        return;
+      }
+
+      var a4W = 1654;
+      var a4H = 2339;
+      var targetReceiptW = 457;
+      var scale = targetReceiptW / 384;
+
+      var marginTop = 60;
+      var marginBottom = 60;
+      var gapY = 32;
+      var col1X = 71;
+      var col2X = 599;
+      var col3X = 1127;
+
+      var pages = [];
+      function createNewA4Page() {
+        var c = document.createElement('canvas');
+        c.width = a4W;
+        c.height = a4H;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, a4W, a4H);
+        return { canvas: c, ctx: ctx };
+      }
+
+      var currentPage = createNewA4Page();
+      pages.push(currentPage);
+
+      var colIndex = 0;
+      var currentY = marginTop;
+
+      for (var i = 0; i < records.length; i++) {
+        var rec = records.slice(i, i + 1).pop();
+        var rCanvas = buildSingleReceiptCanvas(rec);
+        var drawW = targetReceiptW;
+        var drawH = Math.round(rCanvas.height * scale);
+
+        if (currentY + drawH > a4H - marginBottom && currentY > marginTop) {
+          if (colIndex < 2) {
+            colIndex++;
+            currentY = marginTop;
+          } else {
+            currentPage = createNewA4Page();
+            pages.push(currentPage);
+            colIndex = 0;
+            currentY = marginTop;
+          }
+        }
+
+        var xPos = col1X;
+        if (colIndex === 1) xPos = col2X;
+        if (colIndex === 2) xPos = col3X;
+
+        currentPage.ctx.drawImage(rCanvas, xPos, currentY, drawW, drawH);
+
+        currentPage.ctx.save();
+        currentPage.ctx.strokeStyle = '#aaaaaa';
+        currentPage.ctx.lineWidth = 1;
+        drawDashedLine(currentPage.ctx, xPos, xPos + drawW, currentY);
+        drawDashedLine(currentPage.ctx, xPos, xPos + drawW, currentY + drawH);
+        drawVerticalDashedLine(currentPage.ctx, xPos, currentY, currentY + drawH);
+        drawVerticalDashedLine(currentPage.ctx, xPos + drawW, currentY, currentY + drawH);
+        currentPage.ctx.restore();
+
+        currentY += drawH + gapY;
+      }
+
+      var fromPage = parseInt(document.getElementById('inp-page-from').value, 10) || 1;
+      var toPage = parseInt(document.getElementById('inp-page-to').value, 10) || pages.length;
+
+      if (fromPage < 1) fromPage = 1;
+      if (toPage > pages.length) toPage = pages.length;
+      if (fromPage > toPage) {
+        alert('เลขหน้าเริ่มต้นต้องไม่มากกว่าหน้าสุดท้าย');
+        return;
+      }
+
+      var startVal = document.getElementById('filter-start').value;
+      var endVal = document.getElementById('filter-end').value;
+      var labelDate = (startVal || endVal || getTodayString()).replace(/[^0-9-]/g, '');
+
+      // กรณีมีแค่ 1 แผ่น -> ดาวน์โหลดออกทันทีเหมือนเดิม
+      if (fromPage === toPage) {
+        var singlePage = pages.slice(fromPage - 1, fromPage).pop();
+        var link = document.createElement('a');
+        link.download = 'A4_Batch_' + labelDate + '_Page' + fromPage + '.png';
+        link.href = singlePage.canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+
+      // กรณีมี 2 แผ่นขึ้นไป -> เปิดป๊อปอัปให้กดบันทึกทีละแผ่น เพื่อไม่ให้ Chrome Android บล็อก
+      var container = document.getElementById('a4-pages-container');
+      container.innerHTML = '';
+
+      for (var p = fromPage - 1; p < toPage; p++) {
+        (function(pageObj, pageNum) {
+          var dataUrl = pageObj.canvas.toDataURL('image/png');
+          var fileName = 'A4_Batch_' + labelDate + '_Page' + pageNum + '.png';
+
+          var card = document.createElement('div');
+          card.style.cssText = 'border:1px solid #ddd; border-radius:6px; padding:10px; background:#fafafa; text-align:center;';
+
+          var title = document.createElement('div');
+          title.style.cssText = 'font-weight:bold; font-size:14px; margin-bottom:8px; color:#333;';
+          title.innerText = 'กระดาษ A4 แผ่นที่ ' + pageNum;
+
+          var img = document.createElement('img');
+          img.src = dataUrl;
+          img.style.cssText = 'width:100%; max-height:260px; object-fit:contain; border:1px solid #ccc; background:#fff; margin-bottom:8px;';
+
+          var btnSave = document.createElement('button');
+          btnSave.type = 'button';
+          btnSave.style.cssText = 'background-color:#e83e8c; width:100%; padding:10px; font-size:14px;';
+          btnSave.innerText = 'บันทึก A4 แผ่นที่ ' + pageNum + ' ลงเครื่อง';
+          btnSave.onclick = function() {
+            var a = document.createElement('a');
+            a.download = fileName;
+            a.href = dataUrl;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            btnSave.style.backgroundColor = '#28a745';
+            btnSave.innerText = 'บันทึกแผ่นที่ ' + pageNum + ' แล้ว ✔';
+          };
+
+          card.appendChild(title);
+          card.appendChild(img);
+          card.appendChild(btnSave);
+          container.appendChild(card);
+        })(pages.slice(p, p + 1).pop(), p + 1);
+      }
+
+      document.getElementById('a4-modal').style.display = 'flex';
+    }
+
+
+
+    var todayInit = getTodayString();
+    document.getElementById('inp-date').value = todayInit;
+    document.getElementById('filter-start').value = todayInit;
+    document.getElementById('filter-end').value = todayInit;
+	renderStaffSelect('');
+    renderHistoryList();
+
+       document.getElementById('filter-start').onchange = renderHistoryList;
+    document.getElementById('filter-end').onchange = renderHistoryList;
+    document.getElementById('filter-staff').onchange = renderHistoryList;
+    document.getElementById('inp-search').oninput = renderHistoryList;
+    document.getElementById('btn-clear-search').onclick = function() {
+      document.getElementById('inp-search').value = '';
+      renderHistoryList();
+    };
+    document.getElementById('btn-filter-today').onclick = function() {
+      var t = getTodayString();
+      document.getElementById('filter-start').value = t;
+      document.getElementById('filter-end').value = t;
+      renderHistoryList();
+    };
+    document.getElementById('btn-filter-all').onclick = function() {
+      document.getElementById('filter-start').value = '';
+      document.getElementById('filter-end').value = '';
+      document.getElementById('filter-staff').value = '__ALL__';
+      document.getElementById('inp-search').value = '';
+      renderHistoryList();
+    };
+
+
+            function applyEditorFormat(cmd, val) {
+      var sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+        alert('กรุณาลากคลุมดำข้อความที่ต้องการก่อนกดปุ่มครับ');
+        return;
+      }
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand(cmd, false, val);
+    }
+
+    function bindTouchFormatBtn(btnId, cmd, val) {
+      var btn = document.getElementById(btnId);
+      btn.onmousedown = function(e) { e.preventDefault(); };
+      btn.ontouchstart = function(e) {
+        e.preventDefault();
+        applyEditorFormat(cmd, val);
+      };
+      btn.onclick = function() {
+        applyEditorFormat(cmd, val);
+      };
+    }
+
+    bindTouchFormatBtn('btn-hl-yellow', 'hiliteColor', '#fff59d');
+    bindTouchFormatBtn('btn-hl-green',  'hiliteColor', '#b9f6ca');
+    bindTouchFormatBtn('btn-hl-blue',   'hiliteColor', '#b3e5fc');
+    bindTouchFormatBtn('btn-hl-pink',   'hiliteColor', '#f8bbd0');
+    bindTouchFormatBtn('btn-format-bold',  'bold', null);
+    bindTouchFormatBtn('btn-format-clear', 'removeFormat', null);
+
+
+        document.getElementById('btn-save').onclick = function() { handleSave(false); };
+    document.getElementById('btn-save-share').onclick = function() { handleSave(true); };
+
+    document.getElementById('btn-clear').onclick = handleClear;
+    document.getElementById('btn-export-a4').onclick = exportAllToA4;
+    document.getElementById('btn-backup').onclick = handleBackup;
+    document.getElementById('btn-del-filtered').onclick = function() {
+      var targetRecords = getFilteredRecords();
+      if (targetRecords.length === 0) {
+        alert('ไม่มีข้อมูลในช่วงที่เลือกสำหรับลบ');
+        return;
+      }
+      if (!confirm('ต้องการลบข้อมูลที่แสดงอยู่จำนวนทั้งหมด ' + targetRecords.length + ' ใบ ใช่หรือไม่?')) return;
+      if (!confirm('ยืนยันครั้งสุดท้าย: ข้อมูลที่ลบจะไม่สามารถกู้คืนได้หากไม่ได้สำรองไว้ ยืนยันที่จะลบใช่หรือไม่?')) return;
+
+      var deleteIds = {};
+      for (var i = 0; i < targetRecords.length; i++) {
+        var item = targetRecords.slice(i, i + 1).pop();
+        deleteIds[item.id] = true;
+      }
+      var remaining = loadAllRecords().filter(function(rec) { return !deleteIds[rec.id]; });
+      saveAllRecords(remaining);
+      renderHistoryList();
+      alert('ลบข้อมูลเรียบร้อยแล้ว');
+    };
+
+    document.getElementById('btn-restore').onclick = function() {
+      document.getElementById('inp-restore-file').click();
+    };
+    document.getElementById('inp-restore-file').onchange = handleRestoreFile;
+
+        
+
+    document.getElementById('btn-mod-export').onclick = function() {
+      if (currentViewingItem) generateReceiptPNG(currentViewingItem);
+    };
+	    document.getElementById('btn-mod-share').onclick = function() {
+      if (currentViewingItem) shareReceiptImage(currentViewingItem);
+    };
+
+    document.getElementById('btn-mod-load').onclick = function() {
+      if (!currentViewingItem) return;
+      if (!confirm('นำข้อมูลนี้ไปวางแทนที่ข้อความในช่องกรอกปัจจุบันใช่หรือไม่?')) return;
+      editingRecordId = currentViewingItem.id;
+       document.getElementById('btn-save').innerText = 'บันทึกการแก้ไขและส่งออกรูป';
+      document.getElementById('inp-date').value = currentViewingItem.date;
+      document.getElementById('inp-customer').value = currentViewingItem.customer;
+      renderStaffSelect(currentViewingItem.staff || '');
+      document.getElementById('inp-items').innerHTML = currentViewingItem.items || '';
+      document.getElementById('inp-items-right').innerHTML = currentViewingItem.itemsRight || '';
+      document.getElementById('inp-total').value = currentViewingItem.total;
+      closeViewModal();
+    };
+    document.getElementById('btn-mod-close').onclick = closeViewModal;
+	    document.getElementById('btn-close-a4-modal').onclick = function() {
+      document.getElementById('a4-modal').style.display = 'none';
+    };
+
+    document.getElementById('view-modal').onclick = function(e) {
+      if (e.target.id === 'view-modal') closeViewModal();
+    };
+
+    
+
+    document.getElementById('btn-add-staff').onclick = function() {
+      var name = prompt('พิมพ์ชื่อพนักงานที่ต้องการเพิ่ม:');
+      if (!name || !name.trim()) return;
+      name = name.trim();
+      var list = loadStaffList();
+      if (list.indexOf(name) !== -1) {
+        alert('มีชื่อพนักงานนี้อยู่แล้ว');
+        document.getElementById('inp-staff').value = name;
+        return;
+      }
+      list.push(name);
+      saveStaffList(list);
+      renderStaffSelect(name);
+    };
+
+    document.getElementById('btn-del-staff').onclick = function() {
+      var sel = document.getElementById('inp-staff');
+      var target = sel.value;
+      if (!target) {
+        alert('กรุณาเลือกชื่อพนักงานที่ต้องการลบก่อนครับ');
+        return;
+      }
+      if (!confirm('ต้องการลบรายชื่อพนักงาน "' + target + '" ออกจากรายการเลือกใช่หรือไม่?')) return;
+      var list = loadStaffList().filter(function(n) { return n !== target; });
+      saveStaffList(list);
+      renderStaffSelect('');
+    };
+	
+	    // รับข้อมูลอัปเดตจากเครื่องอื่นแบบเรียลไทม์ทันทีที่มีการเปลี่ยนแปลง
+        // ดึงข้อมูลอัปเดตจาก Firebase อัตโนมัติทุกๆ 3 วินาที
+    var lastCloudReceiptsStr = '';
+    var lastCloudStaffStr = '';
+
+    function syncFromCloudNow() {
+      if (!MY_FIREBASE_URL) return;
+
+      fetch(MY_FIREBASE_URL + '/receipts_data.json')
+        .then(function(res) { return res.json(); })
+        .then(function(cloudList) {
+          setSyncStatus('ออนไลน์ (ซิงก์แล้ว ✔)', true);
+          if (Array.isArray(cloudList)) {
+            var newStr = JSON.stringify(cloudList);
+            if (newStr !== lastCloudReceiptsStr) {
+              lastCloudReceiptsStr = newStr;
+              fallbackData = cloudList;
+              try { localStorage.setItem(STORAGE_KEY, newStr); } catch (e) {}
+              renderHistoryList();
+            }
+          }
+        })
+        .catch(function() {
+          setSyncStatus('ออฟไลน์ (กำลังลองเชื่อมต่อ...)', false);
+        });
+
+      fetch(MY_FIREBASE_URL + '/staff_list.json')
+        .then(function(res) { return res.json(); })
+        .then(function(cloudStaff) {
+          if (Array.isArray(cloudStaff)) {
+            var newStaffStr = JSON.stringify(cloudStaff);
+            if (newStaffStr !== lastCloudStaffStr) {
+              lastCloudStaffStr = newStaffStr;
+              fallbackStaff = cloudStaff;
+              try { localStorage.setItem(STAFF_KEY, newStaffStr); } catch (e) {}
+              var curSel = document.getElementById('inp-staff').value;
+              renderStaffSelect(curSel);
+            }
+          }
+        })
+        .catch(function() {});
+    }
+
+    syncFromCloudNow();
+    setInterval(syncFromCloudNow, 3000);
+
+
+
+   
+
+  </script>
+</body>
+</html>
+
+
+
+
