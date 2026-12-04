@@ -1469,12 +1469,18 @@ if (item.staff) {
     }
 
 
-        function generateReceiptPNG(dataObj) {
+            function buildReceiptFileName(dataObj) {
+      var dateStr = formatDisplayDate(dataObj.date).replace(/\//g, '-');
+      var rawCust = (dataObj.customer || '').trim() || 'ไม่ระบุชื่อ';
+      // ตัดอักขระต้องห้ามของระบบไฟล์ Windows/Android ออกเพื่อไม่ให้เซฟพัง
+      var safeCust = rawCust.replace(/[\\/:*?"<>|]/g, '_');
+      return dateStr + '_' + safeCust + '.png';
+    }
+
+    function generateReceiptPNG(dataObj) {
       var canvas = buildSingleReceiptCanvas(dataObj);
-      var datePart = (dataObj.date || getTodayString()).replace(/[^0-9-]/g, '');
-      var idPart = dataObj.id || Date.now();
       var link = document.createElement('a');
-      link.download = 'Receipt_' + datePart + '_' + idPart + '.png';
+      link.download = buildReceiptFileName(dataObj);
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
@@ -1483,8 +1489,7 @@ if (item.staff) {
 
     function shareReceiptImage(dataObj) {
       var canvas = buildSingleReceiptCanvas(dataObj);
-      var datePart = (dataObj.date || getTodayString()).replace(/[^0-9-]/g, '');
-      var fileName = 'Receipt_' + datePart + '_' + (dataObj.id || Date.now()) + '.png';
+      var fileName = buildReceiptFileName(dataObj);
 
       if (navigator.share && canvas.toBlob) {
         canvas.toBlob(function(blob) {
@@ -1496,7 +1501,7 @@ if (item.staff) {
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             navigator.share({
               files: [file],
-              title: 'Receipt 58mm'
+              title: fileName
             }).catch(function() {});
           } else {
             generateReceiptPNG(dataObj);
@@ -1507,6 +1512,7 @@ if (item.staff) {
         generateReceiptPNG(dataObj);
       }
     }
+
 
            function exportAllToA4() {
       var records = getFilteredRecords().slice().reverse();
