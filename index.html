@@ -1469,13 +1469,37 @@ if (item.staff) {
     }
 
 
-            function buildReceiptFileName(dataObj) {
-      var dateStr = formatDisplayDate(dataObj.date).replace(/\//g, '-');
+          function buildReceiptFileName(dataObj) {
+      // แปลงวันที่เป็น ววดดปป เช่น 051226
+      var fullDate = formatDisplayDate(dataObj.date);
+      var parts = fullDate.split('/');
+      var shortDate = (parts.length === 3)
+        ? parts[0] + parts[1] + parts[2].slice(-2)
+        : fullDate.replace(/\//g, '');
+
       var rawCust = (dataObj.customer || '').trim() || 'ไม่ระบุชื่อ';
-      // ตัดอักขระต้องห้ามของระบบไฟล์ Windows/Android ออกเพื่อไม่ให้เซฟพัง
       var safeCust = rawCust.replace(/[\\/:*?"<>|]/g, '_');
-      return dateStr + '_' + safeCust + '.png';
+
+      var pageAndNoTag = '';
+      if (dataObj && dataObj.id && typeof getFilteredRecords === 'function' && typeof calculateA4Layout === 'function') {
+        var filtered = getFilteredRecords();
+        var layout = calculateA4Layout(filtered);
+
+        // เลขแผ่นที่ A4 (1, 2, 3...)
+        var pageNum = (layout && layout.map && layout.map[dataObj.id]) ? layout.map[dataObj.id].page : 1;
+
+        // นับลำดับจากบิลใบแรกสุดไปใบล่าสุด (1, 2, 3...12)
+        var overallIdx = filtered.findIndex(function(r) { return r.id === dataObj.id; });
+        var billNo = (overallIdx >= 0) ? (filtered.length - overallIdx) : filtered.length;
+
+        pageAndNoTag = '_' + pageNum + '_' + billNo;
+      }
+
+      return shortDate + pageAndNoTag + '_' + safeCust + '.png';
     }
+
+  
+
 
     function generateReceiptPNG(dataObj) {
       var canvas = buildSingleReceiptCanvas(dataObj);
