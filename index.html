@@ -1043,13 +1043,13 @@
       var totalNum = parseFloat(dataObj.total) || 0;
       var totalText = totalNum.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' บาท';
 
-      var width = 384;
-      var pad = 16;
+      var width = 480;
+      var pad = 12;
       var maxW = width - (pad * 2);
       var colGap = 12;
       var halfW = Math.floor((maxW - colGap) / 2);
-      var fontSize = 19;
-      var lineH = 28;
+      var fontSize = 22;
+      var lineH = 32;
 
       var measureCanvas = document.createElement('canvas');
       var mCtx = measureCanvas.getContext('2d');
@@ -1153,7 +1153,7 @@
       var ordered = recordsDesc.slice().reverse();
       var a4H = 2339;
       var targetReceiptW = 457;
-      var scale = targetReceiptW / 384;
+      var scale = targetReceiptW / 480;
       var marginTop = 90;
       var marginBottom = 60;
       var gapY = 32;
@@ -1582,7 +1582,7 @@ if (item.staff) {
       var a4W = 1654;
       var a4H = 2339;
       var targetReceiptW = 457;
-      var scale = targetReceiptW / 384;
+      var scale = targetReceiptW / 480;
 
       var marginTop = 90;
       var marginBottom = 60;
