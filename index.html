@@ -931,26 +931,44 @@
       return lines;
     }
 
-    function wrapRichLines(ctx, richLines, maxWidth, fontSize) {
+       function wrapRichLines(ctx, richLines, maxWidth, fontSize) {
       var output = [];
+      var combiningRegex = /^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]$/;
+
       for (var p = 0; p < richLines.length; p++) {
-        var charArr = richLines.slice(p, p + 1).pop();
+        var charArr = richLines[p];
         if (charArr.length === 0) {
           output.push([]);
           continue;
         }
         var currentLine = [];
         var currentW = 0;
-        for (var c = 0; c < charArr.length; c++) {
-          var token = charArr.slice(c, c + 1).pop();
-          ctx.font = (token.bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
-          var chW = ctx.measureText(token.ch).width;
+        var c = 0;
+
+        while (c < charArr.length) {
+          var first = charArr[c];
+          var clusterTokens = [first];
+          var clusterText = first.ch;
+          c++;
+
+          // รวบสระบน-ล่าง และวรรณยุกต์ไทยที่ตามหลังพยัญชนะเป็นก้อนเดียวกัน จะได้ไม่ถูกตัดแยกบรรทัด
+          while (c < charArr.length && combiningRegex.test(charArr[c].ch)) {
+            clusterTokens.push(charArr[c]);
+            clusterText += charArr[c].ch;
+            c++;
+          }
+
+          ctx.font = (first.bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
+          var chW = ctx.measureText(clusterText).width;
+
           if (currentW + chW > maxWidth && currentLine.length > 0) {
             output.push(currentLine);
-            currentLine = [token];
+            currentLine = clusterTokens.slice();
             currentW = chW;
           } else {
-            currentLine.push(token);
+            for (var k = 0; k < clusterTokens.length; k++) {
+              currentLine.push(clusterTokens[k]);
+            }
             currentW += chW;
           }
         }
@@ -959,21 +977,37 @@
       return output;
     }
 
-    function drawRichLine(ctx, tokenArr, startX, baselineY, fontSize, lineH) {
+
+        function drawRichLine(ctx, tokenArr, startX, baselineY, fontSize, lineH) {
       var curX = startX;
-      for (var i = 0; i < tokenArr.length; i++) {
-        var t = tokenArr.slice(i, i + 1).pop();
-        ctx.font = (t.bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
-        var w = ctx.measureText(t.ch).width;
-        if (t.hl) {
-          ctx.fillStyle = t.hl;
-          ctx.fillRect(curX, baselineY - fontSize - 2, w + 0.5, lineH - 4);
+      var i = 0;
+      var combiningRegex = /^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]$/;
+
+      while (i < tokenArr.length) {
+        var first = tokenArr[i];
+        var clusterText = first.ch;
+        var bold = first.bold;
+        var hl = first.hl;
+        i++;
+
+        // รวบสระบน-ล่าง และวรรณยุกต์ไทยที่ตามหลังพยัญชนะเข้าด้วยกันเป็นก้อนเดียวก่อนวาด
+        while (i < tokenArr.length && combiningRegex.test(tokenArr[i].ch)) {
+          clusterText += tokenArr[i].ch;
+          i++;
+        }
+
+        ctx.font = (bold ? 'bold ' : '') + fontSize + 'px Tahoma, sans-serif';
+        var w = ctx.measureText(clusterText).width;
+        if (hl) {
+          ctx.fillStyle = hl;
+          ctx.fillRect(curX, baselineY - fontSize - 4, w + 0.5, lineH - 2);
           ctx.fillStyle = '#000000';
         }
-        ctx.fillText(t.ch, curX, baselineY);
+        ctx.fillText(clusterText, curX, baselineY);
         curX += w;
       }
     }
+
 
 
     function drawDashedLine(ctx, x1, x2, y) {
