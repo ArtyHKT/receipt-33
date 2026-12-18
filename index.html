@@ -1152,11 +1152,11 @@
     function calculateA4Layout(recordsDesc) {
       var ordered = recordsDesc.slice().reverse();
       var a4H = 2339;
-      var targetReceiptW = 457;
+      var targetReceiptW = 524;
       var scale = targetReceiptW / 480;
       var marginTop = 90;
       var marginBottom = 60;
-      var gapY = 32;
+      var gapY = 20;
       var usableH = a4H - marginTop - marginBottom;
 
       var pageNum = 1;
@@ -1581,15 +1581,15 @@ if (item.staff) {
 
       var a4W = 1654;
       var a4H = 2339;
-      var targetReceiptW = 457;
+      var targetReceiptW = 524;
       var scale = targetReceiptW / 480;
 
       var marginTop = 90;
       var marginBottom = 60;
-      var gapY = 32;
-      var col1X = 71;
-      var col2X = 599;
-      var col3X = 1127;
+      var gapY = 20;
+      var col1X = 33;
+      var col2X = 565;
+      var col3X = 1097;
 
       var pages = [];
       function createNewA4Page() {
