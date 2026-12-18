@@ -124,9 +124,11 @@
     .items-2col-grid {
       display: flex;
       gap: 6px;
-      align-items: stretch;
+      align-items: flex-start;
     }
     .rich-editor {
+	  display: block;        /* ⬅️ เพิ่มบรรทัดนี้ บังคับให้เริ่มพิมพ์จากบรรทัดบนสุดเสมอ */
+      vertical-align: top;   /* ⬅️ เพิ่มบรรทัดนี้ ป้องกันการเลื่อนลงมากลางกล่อง */
       flex: 1;
       width: 50%;
       height: 280px;
@@ -134,7 +136,7 @@
       border: 1px dashed #ccc;
       font-family: inherit;
       font-size: 22px;
-      line-height: 32;
+      line-height: 32px;
       padding: 0px;
       outline: none;
       white-space: pre-wrap;
